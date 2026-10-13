@@ -1,0 +1,7 @@
+interface:
+  display_name: "Push"
+  short_description: "通过 SSH 拉取、分批提交并推送代码"
+  default_prompt: "Use $push to pull the current branch, group changes by purpose into concise Chinese commits, and push the branch over SSH."
+
+policy:
+  allow_implicit_invocation: false

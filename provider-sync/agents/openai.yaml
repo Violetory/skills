@@ -1,0 +1,6 @@
+interface:
+  display_name: "Provider Sync"
+  short_description: "同步 Codex provider 并备份或恢复聊天会话"
+  default_prompt: "Use $provider-sync to inspect Codex provider visibility, create a chat snapshot, or restore chats after switching providers."
+policy:
+  allow_implicit_invocation: false

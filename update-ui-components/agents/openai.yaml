@@ -1,0 +1,4 @@
+interface:
+  display_name: "Update UI Components"
+  short_description: "Upgrade toming-ui and sync host plus all subapps"
+  default_prompt: "Use $update-ui-components to upgrade toming-ui from the private registry and keep the host plus all discovered subapps on the same version."

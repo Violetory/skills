@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Desktop"
+  short_description: "默认由 Jev 决策并调用 CLI 操作桌面，Jev 不可用时当前 agent 自动接管"
+  default_prompt: "使用 $agent-desktop，由 Jev 决策并调用 CLI 完成我的桌面任务；Jev 不可用时由当前 agent 接管，继续完成并验证结果。"

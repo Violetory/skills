@@ -1,0 +1,7 @@
+interface:
+  display_name: "Docker Tool"
+  short_description: "Interactive Docker rebuild and restart helper"
+  icon_small: "./assets/docker-tool-small.svg"
+  icon_large: "./assets/docker-tool-large.svg"
+  brand_color: "#2496ED"
+  default_prompt: "Use $docker-tool to inspect this repository's Docker setup, use any scenario number I provide with this request, or show the applicable menu and wait for my selection before changing Docker state."

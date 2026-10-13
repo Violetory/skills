@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jev Browser"
+  short_description: "Run natural-language browser tasks with Jev Ultrafast"
+  default_prompt: "Use $jev-browser to complete a browser task from a starting URL."
