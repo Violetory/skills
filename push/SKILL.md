@@ -17,14 +17,14 @@ Every commit message must use:
 
 - `type`: Choose one lowercase type from the table below based on the actual diff.
 - `scope`: Use `global` for repository-wide or cross-module changes; otherwise use the actual module name established in the repository. `global` and the module name are alternatives, not a literal slash-separated value.
-- `message`: Write a short, concrete Chinese summary of the change. Use ASCII parentheses and a colon followed by one space.
+- `message`: Write a short, concrete summary of the change in Simplified Chinese; do not use Traditional Chinese. Use ASCII parentheses and a colon followed by one space.
 
 | Type | Purpose |
 | --- | --- |
 | `feat` | A new feature. |
 | `fix` | A bug fix. |
 | `docs` | Documentation-only changes. |
-| `style` | Changes that do not affect code meaning, such as whitespace, formatting, or missing semicolons. |
+| `style` | Code formatting changes (whitespace, formatting, or missing semicolons) and purely visual UI adjustments (component `color` or `variant`, CSS colors, spacing, typography, or borders) that do not change business logic or interaction behavior. |
 | `refactor` | A code change that neither fixes a bug nor adds a feature. |
 | `perf` | A code change that improves performance. |
 | `test` | Adding missing tests or correcting existing tests. |
@@ -33,14 +33,26 @@ Every commit message must use:
 | `chore` | Other changes that do not modify source or test files. |
 | `revert` | Reverting a previous commit. |
 
+Use `style` for purely visual adjustments; use `fix` when correcting an identified bug, even if the fix only changes styling.
+
 Examples:
 
 ```text
 feat(auth): 新增手机验证码登录
 fix(report): 修复报表滚动异常
+style(global): 调整未选中模块按钮为浅色背景
 docs(global): 补充项目启动说明
 build(global): 升级 Vite 依赖版本
 ```
+
+### Single-Line Only (Required)
+
+- The entire commit message must contain exactly one non-empty line:
+  `<type>(<scope>): <message>`.
+- Do not add a body, detailed description, bullet list, footer, or trailers.
+- Do not add `Co-Authored-By`, `Signed-off-by`, AI attribution, or tool signatures.
+- Do not include actual line breaks or literal `\n` sequences in the message.
+- This rule applies to the complete stored commit message, not only its subject.
 
 ## Branch Policy
 
@@ -86,8 +98,12 @@ build(global): 升级 Vite 依赖版本
    If the work includes changes with different purposes, group them by purpose and commit each group separately. Do not blindly stage everything or mix unrelated changes into one commit.
 
 7. Commit without rewriting history.
-   Verify each message's type, scope, and Chinese summary match the intended diff, then create normal commits with those messages.
-   Do not amend, squash, rebase, or force-push unless the user explicitly asks.
+   Verify the type, scope, and concise Chinese summary against the staged diff.
+   Use a single `git commit -m "<type>(<scope>): <message>"` argument.
+   After committing, inspect the full stored message with `git log -1 --format=%B`.
+   Confirm it contains only the intended single-line title, with no body or trailers.
+   If a hook or tool appended extra content, stop before pushing and report it.
+   Do not bypass hooks or amend, squash, rebase, or force-push unless explicitly requested.
 
 8. Push the source branch to its remote target.
    Prefer the branch's configured upstream when available.
