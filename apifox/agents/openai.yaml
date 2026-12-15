@@ -1,0 +1,3 @@
+interface:
+  display_name: "Apifox"
+  short_description: "使用 Apifox CLI 管理接口、分支、测试、导入导出与故障排查"
