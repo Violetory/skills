@@ -1,7 +1,0 @@
-interface:
-  display_name: "Release Private"
-  short_description: "使用 release-private 脚本提交、推送并发布组件库"
-  default_prompt: "Use $release-private to commit the current changes in Chinese, then run the repository release-private script to push and publish."
-
-policy:
-  allow_implicit_invocation: false
