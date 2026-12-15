@@ -76,10 +76,11 @@ These are not plain HeroUI passthroughs. Inspect their source before changing us
 | --- | --- |
 | `Button` | Uses HeroUI Button and supplies a spinning `LoaderCircle` when `spinner` is not provided. |
 | `Breadcrumbs` | Uses `items: RouteCrumb[]`, optional back behavior, and optional `renderLink`; it is not HeroUI's native Breadcrumbs API. |
+| `CopyButton` | (Since `0.1.91`; replaces the removed workspace `frontend-shared` CopyButton.) Icon-only copy button: pass `value` and it copies (Clipboard API with `execCommand` fallback), switches the icon to `check` for 2s, and toasts `复制失败，请重试` on failure. `tooltip` defaults to `复制`; `size` / `variant` default to `sm` / `light`; other Button props pass through except `children` / `isIconOnly`. No Tooltip when `isDisabled`. |
 | `DataTable` | Config-driven table with native Table prop passthrough, row actions, optional fixed action column, multi-selection, sorting metadata, cell renderers, and action badges. |
 | `Drawer` / `DrawerBody` | Defaults to `size="2xl"`, adjusts mobile/close-button layout, supports a default-close callback, internal scrolling, and `VirtualList` integration. |
 | `EmptyState` | Replaces the removed `EmptyPlaceHolder`; has mutually exclusive normal and `message` modes. Page empty states may use normal mode; component internals, non-page components, and Sections must use `message` mode. |
-| `FilterBar` | Owns search, responsive filter layout, create/action areas, active-filter highlighting, and collapsing when more than two filters are supplied. |
+| `FilterBar` | Owns search, responsive filter layout, create/action areas, active-filter highlighting, an optional caller-owned `onClear` button, and collapsing when more than two filters are supplied. |
 | `Icon` | Resolves Gravity first, then Lucide; accepts `name` and compatibility alias `icon`; unknown names render nothing. |
 | `ListCard` | Business list card with status, description, member/time text, footer information, press behavior, and an optional action node. |
 | `LoadingState` | Standard centered loading surface; `fullHeight` defaults to `true`, and `message` is optional. |
@@ -87,7 +88,8 @@ These are not plain HeroUI passthroughs. Inspect their source before changing us
 | `NumberFlow` | Wraps `@number-flow/react` and adds tabular numerals. |
 | `OverviewCardGroup` | Item `value` accepts a number or `readonly [number, number]`; single numbers retain the original NumberFlow style, pairs use two NumberFlows separated by `/`. Item `fallback` renders a supplied element only when `value` is null/undefined (0 remains numeric). Item `operation` accepts `{ label, onPress }` for a small primary button with a right arrow, or a custom element. Description accepts a single ReactNode or an array: each entry has its own single-line truncation and Tooltip, with gap-1 between entries; omitted/empty arrays hide the description area. Operations align with the bottom description line. Item `colSpan` accepts 1–12 grid units; unconfigured items share the remainder of their row, and full rows wrap in order. Without colSpan, retain 3/6 columns at sm/md. Cards stretch to equal height per row, including fallback elements. Omitted icon/description render no placeholder or icon background. Below sm, Swiper ignores colSpan and slides share a common card height. |
 | `PageShell` | Provides the full-height, min-width-safe scroll container and the standard `p-6` / `gap-6` content layout. |
-| `ScrollShadow` | Defaults `offset` to `1`. |
+| `Section` | (Since `0.1.88`; replaces the removed workspace `frontend-shared` Section — import it from `toming-ui`.) Form/detail group with `title` (also the region `aria-label`), optional `isRequired`, `count`, `action`, and `size` (`sm` default: `gap-3` + `text-sm` heading; `md`: `gap-6` + `text-base`, and a `Button` action is cloned to `size="md"`). `count > 0` renders a primary solid Chip, otherwise default flat. `sticky` (default `false`) is supported only directly inside `DrawerBody` / `ModalBody`: the header sticks flush to the scroll-area top (`-top-2 -mx-6` offset their `py-2 px-6`), is covered white above, and moves the container's top shadow below itself via `--scroll-shadow-top-offset`. |
+| `ScrollShadow` | Defaults `offset` to `1`. Since `0.1.88`, renders `data-scroll-shadow` on its root so descendants such as `Section` can locate the scroll container. Since `0.1.87`, the vertical top shadow honors the CSS variable `--scroll-shadow-top-offset` (default `0px`, identical to HeroUI): the region above the offset stays fully opaque and the top fade starts at the offset. It inherits from any ancestor, so it also applies to the internal ScrollShadow of `DrawerBody` / `ModalBody`. |
 | `Table` | Defaults `isStriped` to `true` and makes the base shrink safely in grid/flex layouts. |
 | `Textarea` | Adds vertical scroll-shadow behavior while retaining the HeroUI Textarea API. |
 | `ToastProvider` | Defaults to `top-center` from `md` upward and a `16px` offset. |
@@ -138,7 +140,7 @@ export function OrdersPage() {
 }
 ```
 
-`PageShell` already supplies `p-6`, `gap-6`, scrolling, and flex/min-width guards. Do not add a second page padding wrapper. `FilterBar` renders its search input only when `onSearch` exists; Enter submits and clearing submits an empty string. Use `searchResetKey` when the parent must force input resynchronization. `lgFilterSpans` accepts only `3` or `6` per filter.
+`PageShell` already supplies `p-6`, `gap-6`, scrolling, and flex/min-width guards. Do not add a second page padding wrapper. `FilterBar` renders its search input only when `onSearch` exists; Enter submits and clearing submits an empty string. Use `searchResetKey` when the parent must force input resynchronization. `lgFilterSpans` accepts only `3` or `6` per filter. `onClear` renders a clear icon button after the funnel toggle only when `hasActiveFilters` is true and more than two filters are collapsed; FilterBar resets no state itself, so the parent clears whichever fields it wants (including the search box: reset `keyword` and bump `searchResetKey`).
 
 ### DataTable
 
@@ -249,6 +251,8 @@ In the current `ListCard` implementation, `member` is displayed as text beside a
 ### Drawer and VirtualList
 
 Prefer `DrawerBody virtualList={...}` for large or incrementally loaded drawer lists. `VirtualList` requires `items`, `renderItem`, `itemKey`, and `estimatedItemHeight`. Provide `getItemHeight` only for known fixed heights; omit it to measure dynamic content. Use `isLoading`, `hasMore`, and `onEndReached` together for incremental loading.
+
+`DrawerBody` and `ModalBody` wrap children in a `ScrollShadow` with `px-6 py-2` and `--scroll-shadow-size: 40px`; sticky content inside them must account for that padding. Because the top shadow is a `mask-image` on the scroll container, a sticky title placed inside fades with the content unless the top shadow is moved below it via `--scroll-shadow-top-offset`. For a sticky section title, use `Section`'s `sticky` prop instead of re-implementing it.
 
 `Drawer.onCloseButtonPress` fires only for the built-in close button. It does not replace the normal open-state callback for overlays, Escape, or controlled closing. The older `page` / `pageSize` / `hasMore` / `onLoadMore` props on `DrawerBody` remain compatibility behavior; prefer `virtualList` in new code.
 
