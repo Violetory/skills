@@ -1,98 +1,109 @@
 ---
 name: remotion
-description: "Create editable AI video projects with Remotion and React, then preview and render them to MP4. Use for vertical short videos, product demos, story-driven animations, HUD/tech visuals, feed ads, tutorial videos, subtitles, voiceover, sound effects, and code-based video iteration."
-version: 1.0.0
-author: Ekko
-license: MIT
-platforms: [linux, macos, windows]
-metadata:
-  hermes:
-    source: skills-sh/google-labs-code/stitch-skills/remotion
-    tags: [remotion, react-video, ai-video, mp4, animation, short-video]
-prerequisites:
-  commands: [node, npx]
+description: Router for all Remotion skills
+version: 4.0.539
 ---
 
-# Remotion
+## Preserve user changes
 
-Use this skill when the user wants Hermes to turn a short video idea into an editable, renderable React video project with Remotion.
+Users may make edits in the code outside of the conversation.
 
-Remotion is different from prompt-only AI video tools: it produces a code project. That means the agent can repeatedly edit subtitles, timing, characters, scenes, voiceover, sound effects, and visual rhythm, then render a new MP4.
+If you detect a surprising change made in the meanwhile, don't overwrite it, assume it was intentional or ask for confirmation.
 
-Good fits include vertical short videos, product demos, story-driven animations, HUD/tech-style videos, feed ad creatives, tutorial explainers, caption-heavy clips, and reusable video templates.
+## Creating a video
 
-## Setup
+If the user asks to make, create, or build a new video or composition, load [Create a new Remotion video](./remotion-create/REFERENCE.md), whether or not a Remotion project already exists.
 
-If the upstream Remotion skill is not installed, install it first:
+## New project setup
 
-```bash
-hermes skills install skills-sh/google-labs-code/stitch-skills/remotion
-```
+If no Remotion project currently exists, load [Create a new Remotion project](./remotion-create/REFERENCE.md)
 
-For a new Remotion project, scaffold from an empty folder:
+## React Markup Best Practices
 
-```bash
-npx create-video@latest --yes --blank --no-tailwind my-video
-```
+If you are writing Remotion React Markup, load [Remotion Markup Best Practices](./remotion-markup/REFERENCE.md)
 
-Replace `my-video` with a short project name based on the user's brief.
+## Maps
 
-## Workflow
+For static maps, animated routes and markers, geographic explainers, Mapbox, MapLibre, MapTiler, GeoJSON, or 3D geographic flyovers, load [Remotion Maps](./remotion-maps/REFERENCE.md).
 
-1. Turn the request into a concise production brief: purpose, audience, duration, aspect ratio, style, scenes, text, narration, music, sound effects, and output path.
-2. Use practical defaults when the user does not specify them: 1080x1920 for vertical short video, 1920x1080 for horizontal video, 30 fps, MP4 output, and a duration that fits the requested platform.
-3. Create or reuse a Remotion project.
-4. Build the video as React components and Remotion compositions. Keep scene data, captions, colors, timing, and copy easy to edit.
-5. Use Remotion primitives for timing and media: `Composition`, `Sequence`, `AbsoluteFill`, `Audio`, `Video`, `Img`, `useCurrentFrame`, `useVideoConfig`, `interpolate`, and `spring`.
-6. Preview in Remotion Studio while iterating:
+## Multimedia
+
+For achieving multimedia tasks in the browser, such as trimming, cropping videos, or getting metadata from them, load [Remotion Multimedia](./remotion-multimedia/REFERENCE.md)
+
+## Improving Interactivity
+
+By structuring the Remotion markup well, we can allow users to interactively change things in the Studio and write back to code. If relevant: [Interactivity Best Practices](./remotion-interactivity/REFERENCE.md)
+
+## Open the preview
+
+If the user asks to "make" a video, "create" a video, etc.
+Don't render the video by default unless they are very explicit. They want to instead see an interactive preview.
+As soon as the project can run, start Studio and open the preview in the browser before building or editing the composition. Keep it open while you work so the user can watch progress and steer.
+
+### If you are using Cursor
+
+Run Studio without `--no-open` so it opens the browser automatically:
 
 ```bash
 npx remotion studio
 ```
 
-7. For non-trivial layouts, render at least one still frame to catch layout, color, and timing issues:
+### If you are using another agent client with an in-app browser
+
+You can use the command above to let Studio open the browser, or run:
 
 ```bash
-npx remotion still <composition-id> --scale=0.25 --frame=30
+npx remotion studio --no-open
 ```
 
-8. Render the final MP4:
+This will start a long-running process and print the server URL for the preview.  
+If the server is already started, it will print the URL.
+If you use `--no-open`, open the exact printed URL in the in-app browser and verify that Studio loads. Once a composition exists, verify that its video preview loads. If you cannot open it there, run Studio without `--no-open`.
+You can visit a specific composition by navigating to `/[composition-id]`, for example `http://localhost:3000/MapAnimation`.
+
+:::note
+The Studio supports WebMCP tools.
+:::
+
+### If you do not have an in-app browser
+
+This will open the Studio in the browser or refocus it if it is already open.
 
 ```bash
-npx remotion render <composition-id> out/final.mp4
+npx remotion studio
 ```
 
-## Implementation Guidelines
+### More options
 
-- Prefer code that is easy to revise over one-off generated visuals.
-- Keep copy, scene timing, colors, and asset references in clear constants or data arrays.
-- Make captions readable on mobile: high contrast, generous line height, and safe margins.
-- Use deterministic animation. Avoid time-based randomness that changes between renders.
-- Use Remotion's frame-based timing instead of browser timers.
-- Use separate components for scenes, captions, overlays, lower thirds, and recurring visual motifs.
-- When adding voiceover or sound effects, keep audio timing explicit and easy to adjust.
-- When using user assets, keep their original files in the project and reference them through Remotion's asset path conventions.
+To launch a project in Remotion Studio, open its exact local URL, or configure Studio CLI flags, load [Remotion Studio](./remotion-studio/REFERENCE.md).
 
-## Checks
+## Render the video
 
-Before delivery, run the strongest practical validation for the scope:
+Only render if the user is very explicit in asking for it.  
+E.g. "Render the video", "Export", "Give me the MP4".
 
-```bash
-npm run build
-npx remotion still <composition-id> --scale=0.25 --frame=30
-npx remotion render <composition-id> out/final.mp4
+The preview also has a more intuitive rendering interface, so consider using it instead of the command line for rendering.
+
+```
+npx remotion render
 ```
 
-If the project uses a different package script, follow that project instead. If rendering fails because of missing browser, FFmpeg, codec, or dependency setup, report the blocker and run the relevant Remotion or environment diagnostic before retrying.
+For more options, see [Rendering](./remotion-render/REFERENCE.md).
 
-## Delivery
+For advanced rendering beyond simple `npx remotion render`, see: [Rendering Best Practices](./remotion-render/REFERENCE.md)
 
-When finished, tell the user:
+## Captions
 
-- the Remotion project path;
-- the rendered MP4 path;
-- the preview command or Studio URL if a preview server is running;
-- the composition ID used for rendering;
-- any assumptions about duration, aspect ratio, voiceover, music, assets, or style.
+When working with Captions, load [Remotion Captions](./remotion-captions/REFERENCE.md).
 
-Do not stop at a concept. A Remotion video task is complete when the project is editable and the requested MP4 is rendered, unless the user explicitly asks for source code only.
+## Creating a SaaS, automation or application
+
+Use the [Remotion SaaS skill](./remotion-saas/REFERENCE.md) for knowledge about Remotion-powered SaaS apps, such as `<Player>`, rendering on Lambda, Vercel, Cloudflare, via Express.js, client-side rendering, or for finding the right SaaS template.
+
+## Looking up Remotion APIs and documentation
+
+To find and read current Remotion documentation, load [Remotion Docs](./remotion-docs/REFERENCE.md).
+
+## Upgrading
+
+To upgrade Remotion, related packages, compatible Mediabunny packages, and installed Remotion Agent Skills, load [Remotion Upgrade](./remotion-upgrade/REFERENCE.md).
